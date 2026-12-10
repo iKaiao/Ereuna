@@ -1,5 +1,5 @@
 use crate::deseq::{ALPHA, GeneSummary, Significance};
-use crate::{Args, Sample};
+use crate::{RnaSeqArgs, Sample};
 use anyhow::{Context, Result, ensure};
 use nalgebra::DMatrix;
 use resvg::tiny_skia::{Pixmap, Transform};
@@ -25,7 +25,7 @@ const GROUP_COLORS: [&str; 8] = [
 pub fn write(
     out: &Path,
     tag: &str,
-    args: &Args,
+    args: &RnaSeqArgs,
     samples: &[Sample],
     vst: &[f64],
     rows: &[GeneSummary],
@@ -238,7 +238,7 @@ fn ma(rows: &[GeneSummary]) -> Svg {
     svg
 }
 
-fn volcano(args: &Args, rows: &[GeneSummary]) -> Svg {
+fn volcano(args: &RnaSeqArgs, rows: &[GeneSummary]) -> Svg {
     let mut svg = Svg::new(936, 648);
     let y_max = rows
         .iter()

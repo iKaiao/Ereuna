@@ -1,12 +1,12 @@
 package:
-  name: pure-bacterial-transcriptome
+  name: ereuna
   version: 0.1.1
 
 source:
   path: ..
 
 build:
-  number: 1
+  number: 3
   skip: true  # [win]
   script: cargo install --locked --no-track --path . --root "$PREFIX"
 
@@ -16,21 +16,20 @@ requirements:
     - {{ compiler('c') }}
     - {{ stdlib('c') }}
   run:
-    - openjdk 17.*
-    - trimmomatic 0.40.*
     - bowtie2
     - subread >=2.0.2
     - font-ttf-dejavu-sans-mono
 
 test:
   commands:
-    - pure-bacterial-transcriptome --version
-    - pure-bacterial-transcriptome --help
-    - bowtie2 --version
+    - ereuna --version
+    - ereuna --help
+    - ereuna rnaseq --help
+    - bowtie2-align-s --version
     - featureCounts -v
 
 about:
-  home: https://github.com/iKaiao/Pure-bacterial-transcriptome
+  home: https://github.com/iKaiao/ereuna
   license: MIT
   license_file: LICENSE
   summary: Paired-end bacterial RNA-seq differential-expression workflow

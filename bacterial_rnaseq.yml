@@ -1,4 +1,4 @@
-name: BactRNAseq
+name: ereuna
 channels:
   - conda-forge
   - bioconda
@@ -6,9 +6,7 @@ dependencies:
   # Keep this environment independent of the base Python 3.14 pin.
   - python=3.11
 
-  # Read processing, mapping and quantification.
-  - openjdk=17
-  - trimmomatic=0.40
+  # Mapping and quantification.
   - bowtie2
   - subread>=2.0.2
 

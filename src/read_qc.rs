@@ -1,8 +1,8 @@
+use crate::fastq;
 use anyhow::{Context, Result, ensure};
-use flate2::read::MultiGzDecoder;
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::{BufRead, BufReader, BufWriter, Write};
+use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 pub const REPORTS: [&str; 4] = [
@@ -136,55 +136,26 @@ a{{color:#00576b}} .table{{overflow-x:auto}}
 }
 
 fn inspect(path: &Path) -> Result<ReadQc> {
-    let mut reader = BufReader::new(MultiGzDecoder::new(File::open(path)?));
+    let mut reader = fastq::open(path)?;
     let mut qc = ReadQc::default();
-    let mut header = Vec::new();
-    let mut seq = Vec::new();
-    let mut sep = Vec::new();
-    let mut qual = Vec::new();
-
-    while line(&mut reader, &mut header)? {
-        let record = qc.reads + 1;
-        ensure!(
-            line(&mut reader, &mut seq)?
-                && line(&mut reader, &mut sep)?
-                && line(&mut reader, &mut qual)?,
-            "Truncated FASTQ record {record}"
-        );
-        ensure!(
-            header.starts_with(b"@")
-                && sep.starts_with(b"+")
-                && seq.len() == qual.len()
-                && !seq.is_empty(),
-            "Malformed FASTQ record {record}"
-        );
+    let mut record = fastq::Record::default();
+    while record
+        .read(&mut *reader)
+        .with_context(|| format!("Record {}", qc.reads + 1))?
+    {
+        let seq = &record.sequence;
+        let qual = &record.quality;
         qc.reads += 1;
         *qc.lengths.entry(seq.len()).or_insert(0) += 1;
         if qc.cycles.len() < seq.len() {
             qc.cycles.resize_with(seq.len(), Cycle::default);
         }
-        for ((&base, &quality), cycle) in seq.iter().zip(&qual).zip(&mut qc.cycles) {
-            ensure!(
-                (33..=126).contains(&quality),
-                "Invalid Phred+33 byte in FASTQ record {record}"
-            );
+        for ((&base, &quality), cycle) in seq.iter().zip(qual).zip(&mut qc.cycles) {
             cycle.observe(base, quality - 33);
             qc.total.observe(base, quality - 33);
         }
     }
     Ok(qc)
-}
-
-fn line(reader: &mut impl BufRead, buffer: &mut Vec<u8>) -> Result<bool> {
-    buffer.clear();
-    let read = reader.read_until(b'\n', buffer)?;
-    if buffer.last() == Some(&b'\n') {
-        buffer.pop();
-    }
-    if buffer.last() == Some(&b'\r') {
-        buffer.pop();
-    }
-    Ok(read != 0)
 }
 
 fn fraction(numerator: u64, denominator: u64, scale: f64) -> f64 {

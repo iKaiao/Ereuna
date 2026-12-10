@@ -18,22 +18,22 @@ If no GFF is available, omit `--gff` with Prokka on `PATH`. The workflow copies 
 <output_directory>/prokka_annotation/annotation.gff
 ```
 
-### Adapter FASTA for Trimmomatic
+### Adapter FASTA
 
-The `--adapter` file is **not a genome or gene annotation**. It is a small FASTA file containing the sequencing-adapter sequences used to construct the library. In short inserts, a read can extend through the cDNA insert and into this adapter sequence. Trimmomatic removes that non-biological sequence before mapping; otherwise, read quality and alignment can be adversely affected.
+Use `--adapter` to provide a FASTA file containing the sequencing adapters for your library. With short inserts, reads can extend into the adapters. Ereuna removes these segments before mapping.
 
-Choose the adapter according to the **library-preparation kit stated by the sequencing provider or in the library construction report**. It does not depend on the bacterium, the treatment, or whether the reads are agar/glucose samples. For a normal paired-end Illumina TruSeq library, use `TruSeq3-PE.fa`. Do not choose an adapter merely because its filename looks newer.
+Choose the adapter according to the **library-preparation kit stated by the sequencing provider or in the library construction report**. Ereuna includes a profile for paired-end Illumina TruSeq libraries.
 
-| Library kit / evidence in the report | Adapter file to use |
+| Library kit | Adapter file to use |
 | --- | --- |
-| Illumina TruSeq paired-end library; no conflicting kit information | `TruSeq3-PE.fa` |
-| Explicitly states an older TruSeq 2 paired-end kit | `TruSeq2-PE.fa` |
-| Explicitly states Nextera paired-end library preparation | `NexteraPE-PE.fa` |
-| A custom kit or the provider supplies adapter sequences | Use the supplied adapter FASTA or request the exact paired-end adapter sequences from the provider |
+| Illumina TruSeq paired-end library | Built-in profile or `TruSeq3-PE.fa` |
+| Older Illumina TruSeq 2 paired-end library | `TruSeq2-PE.fa` |
+| Nextera paired-end library | `NexteraPE-PE.fa` |
+| Custom kit or adapters supplied by the sequencing provider | The FASTA from the sequencing provider |
 
-For paired-end reads, select a file with `PE` in its name, not an `SE` (single-end) file. `TruSeq3-PE.fa` contains the mate-specific adapters needed by Trimmomatic's `ILLUMINACLIP` step.
+For paired-end reads, use a paired-end adapter FASTA. A matched pair of names starting with `Prefix` and ending in `/1` and `/2` enables overlap-based read-through detection. Other names ending in `/1` or `/2` restrict matching to that mate.
 
-The executable can locate `TruSeq3-PE.fa` under the active Conda environment's `share` directory. To select a different adapter, supply its path with `--adapter`.
+Ereuna uses an eight-base minimum for paired read-through detection. When it finds read-through, it clips R1 and writes any surviving R1 to the unpaired output. Quality filtering uses Phred+33 scores with leading and trailing cutoffs of 3, a four-base sliding window with minimum average 15, and a minimum retained length of 36 bases.
 
 ### Sample manifest
 
@@ -60,13 +60,15 @@ Notes:
 
 ## Run the workflow
 
+Select the RNA-seq workflow with `ereuna rnaseq`. Run `ereuna rnaseq --help` to list its options. Existing commands that pass RNA-seq options directly to `ereuna` also work.
+
 ### With an existing GFF3 annotation
 
 This example compares Agar with Glucose. Positive log2 fold changes indicate higher expression in Agar.
-Use the executable installed by Conda, or substitute `./target/release/pure-bacterial-transcriptome` for a Cargo build.
+Use the executable installed by Conda, or substitute `./target/release/ereuna` for a Cargo build.
 
 ```bash
-pure-bacterial-transcriptome \
+ereuna rnaseq \
   --genome ./genome.fna \
   --gff ./genome.gff \
   --samples ./samples.tsv \
@@ -83,7 +85,7 @@ pure-bacterial-transcriptome \
 With Prokka on `PATH`, omit `--gff` to trigger automatic annotation.
 
 ```bash
-pure-bacterial-transcriptome \
+ereuna rnaseq \
   --genome assembly.fna \
   --samples samples.tsv \
   --out RNAseq_conditionA_vs_conditionB \
@@ -160,11 +162,11 @@ Run the same command again with the **same `--out` directory**. The executable u
 
 ## Mapping command used by this workflow
 
-The mapping step uses the original Bowtie2 settings, `bowtie2 --very-sensitive -p 8`. Rust streams Bowtie2's SAM output into coordinate-sorted BAM, using temporary runs and a bounded merge for large inputs. Each BAM has a BAI index and alignment QC metrics. Bowtie2's overall alignment rate is logged per sample.
+Ereuna starts the native Bowtie2 executables for indexing, inspection, and alignment. Alignment uses `--very-sensitive` with eight threads by default. Rust streams Bowtie2's SAM output into coordinate-sorted BAM, using temporary runs and a bounded merge for large inputs. Each BAM has a BAI index and alignment QC metrics. Bowtie2's overall alignment rate is logged per sample.
 
 ## Troubleshooting
 
 1. **featureCounts reports zero Assigned reads:** first check that GFF and FASTA contig names match exactly; then verify `--strand`.
-2. **Trimmomatic cannot find the adapter FASTA:** pass the full path explicitly with `--adapter /full/path/TruSeq3-PE.fa`.
+2. **Ereuna cannot find the specified adapter FASTA:** pass the full path explicitly with `--adapter /full/path/TruSeq3-PE.fa`.
 3. **The contrast is reversed:** confirm the order of `--condition-a` and `--condition-b`. Results are always reported as `condition-a / condition-b`, so positive values are higher in the first condition.
 4. **No GFF is available:** omit `--gff` to annotate the current reference FASTA with Prokka.

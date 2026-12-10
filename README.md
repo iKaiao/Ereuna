@@ -1,13 +1,13 @@
-# Pure-bacterial-transcriptome
+# Ereuna
 
 [![Rust 1.97.1+](https://img.shields.io/badge/Rust-1.97.1%2B-orange)](Cargo.toml)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-Pure-bacterial-transcriptome is a Rust command-line workflow for reference-based differential expression analysis of paired-end bacterial RNA-seq. It takes paired FASTQ reads, a sample manifest, and a reference genome in FASTA format. You can supply a matching GFF3 annotation or generate one with Prokka.
+Ereuna is a Rust command-line tool for reference-based differential expression analysis of paired-end bacterial RNA-seq. It takes paired FASTQ reads, a sample manifest, and a reference genome in FASTA format. You can supply a matching GFF3 annotation or generate one with Prokka.
 
-The workflow trims reads with Trimmomatic, maps them with Bowtie2, and counts reads per gene with featureCounts. It uses rsdeseq2 for DESeq2-compatible differential expression and produces raw and normalized count tables, read and alignment quality reports, and PCA, sample correlation, MA, and volcano plots. Differential expression and plotting run directly in Rust.
+Ereuna trims and filters paired reads in Rust, starts the native Bowtie2 aligner, and counts reads per gene with featureCounts. It uses rsdeseq2 for DESeq2-compatible differential expression and produces raw and normalized count tables, read and alignment quality reports, and PCA, sample correlation, MA, and volcano plots.
 
-The project is open source under the [MIT License](LICENSE). For questions and bug reports, use [GitHub Issues](https://github.com/iKaiao/Pure-bacterial-transcriptome/issues).
+The project is open source under the [MIT License](LICENSE). For questions and bug reports, use [GitHub Issues](https://github.com/iKaiao/ereuna/issues).
 
 ## Repository files
 
@@ -24,6 +24,8 @@ The project is open source under the [MIT License](LICENSE). For questions and b
 Build with [Cargo](INSTALL.md#build-from-source) or [package and install with Conda](INSTALL.md#build-and-install-the-conda-package). The [installation guide](INSTALL.md) lists the runtime tools and platform requirements.
 
 ## Usage
+
+Run `ereuna --help` to list available workflows. Use `ereuna rnaseq` for paired-end bacterial RNA-seq and `ereuna rnaseq --help` for its options.
 
 - [Prepare the inputs](docs/usage.md#prepare-the-inputs)
 - [Run the workflow](docs/usage.md#run-the-workflow)

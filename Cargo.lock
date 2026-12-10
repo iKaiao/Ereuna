@@ -1096,7 +1096,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pure-bacterial-transcriptome"
+name = "ereuna"
 version = "0.1.1"
 dependencies = [
  "anyhow",
@@ -1107,6 +1107,7 @@ dependencies = [
  "noodles-bam",
  "noodles-sam",
  "png",
+ "rayon",
  "regex",
  "resvg",
  "rsdeseq2",

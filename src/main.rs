@@ -1,21 +1,43 @@
 mod bam;
 mod deseq;
 mod deseq_plots;
+mod fastq;
 mod process;
 mod read_qc;
 mod state;
+mod trim;
 mod workflow;
 
 use anyhow::{Context, Result, ensure};
-use clap::{ArgAction, Parser};
+use clap::{ArgAction, CommandFactory, FromArgMatches, Parser, Subcommand};
 use std::collections::HashSet;
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf, absolute};
 use std::process::ExitCode;
 
+const RNASEQ_COMMAND: &str = "rnaseq";
+
 #[derive(Parser)]
-#[command(version, about, disable_help_subcommand = true)]
-pub struct Args {
+#[command(
+    version,
+    about = "Rust command-line toolkit for omics analysis",
+    propagate_version = true
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Workflow,
+}
+
+#[derive(Subcommand)]
+enum Workflow {
+    /// Reference-based differential expression for paired-end bacterial RNA-seq
+    #[command(name = RNASEQ_COMMAND)]
+    RnaSeq(RnaSeqArgs),
+}
+
+#[derive(clap::Args)]
+pub struct RnaSeqArgs {
     /// Reference genome FASTA
     #[arg(long)]
     genome: PathBuf,
@@ -37,10 +59,10 @@ pub struct Args {
     /// featureCounts strandedness: 0 unstranded, 1 forward, 2 reverse
     #[arg(long, value_parser = clap::value_parser!(u8).range(0..=2))]
     strand: u8,
-    /// Trimmomatic adapter FASTA (defaults to TruSeq3-PE.fa in Conda)
+    /// Adapter FASTA (defaults to the paired-end TruSeq profile)
     #[arg(long)]
     adapter: Option<PathBuf>,
-    /// Threads for Bowtie2 and differential expression
+    /// Threads for read trimming, Bowtie2, and differential expression
     #[arg(long, default_value_t = 8, value_parser = clap::value_parser!(u32).range(1..))]
     threads: u32,
     /// GFF feature to count
@@ -75,7 +97,7 @@ fn input_file(path: &Path, label: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
-fn read_samples(args: &Args, manifest: &Path) -> Result<(Vec<Sample>, String)> {
+fn read_samples(args: &RnaSeqArgs, manifest: &Path) -> Result<(Vec<Sample>, String)> {
     let tag = format!("{}_vs_{}", args.condition_a, args.condition_b).replace(' ', "_");
     ensure!(
         args.condition_a != args.condition_b,
@@ -151,12 +173,91 @@ fn read_samples(args: &Args, manifest: &Path) -> Result<(Vec<Sample>, String)> {
     Ok((samples, tag))
 }
 
+fn parse_cli(mut argv: Vec<OsString>) -> Result<Cli, clap::Error> {
+    let mut command = Cli::command();
+    // Before subcommands, RNA-seq options were passed directly to ereuna.
+    if let Some(option) = argv
+        .get(1)
+        .and_then(|value| value.as_encoded_bytes().strip_prefix(b"--"))
+        .and_then(|value| value.split(|&byte| byte == b'=').next())
+        .and_then(|option| std::str::from_utf8(option).ok())
+        && command
+            .find_subcommand(RNASEQ_COMMAND)
+            .is_some_and(|rnaseq| {
+                rnaseq.get_arguments().any(|argument| {
+                    argument.get_long() == Some(option)
+                        || argument
+                            .get_all_aliases()
+                            .is_some_and(|aliases| aliases.contains(&option))
+                })
+            })
+    {
+        argv.insert(1, RNASEQ_COMMAND.into());
+    }
+    Cli::from_arg_matches_mut(&mut command.try_get_matches_from_mut(argv)?)
+}
+
 fn main() -> ExitCode {
-    match workflow::run(Args::parse()) {
+    let cli = parse_cli(std::env::args_os().collect()).unwrap_or_else(|error| error.exit());
+    let result = match cli.command {
+        Workflow::RnaSeq(args) => workflow::run(args),
+    };
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("ERROR: {error:#}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod cli_tests {
+    use super::*;
+    use clap::error::ErrorKind;
+
+    const INPUTS: [&str; 6] = [
+        "--genome=reference.fna",
+        "--samples=samples.tsv",
+        "--out=out",
+        "--condition-a=Treated",
+        "--condition-b=Control",
+        "--strand=2",
+    ];
+
+    #[test]
+    fn accepts_both_workflow_invocations_and_the_legacy_alias() -> Result<(), clap::Error> {
+        for command in [
+            &["ereuna", "rnaseq"][..],
+            &["ereuna"][..],
+            &["ereuna", "--no-fastqc"][..],
+        ] {
+            let cli = parse_cli(
+                command
+                    .iter()
+                    .copied()
+                    .chain(INPUTS)
+                    .map(Into::into)
+                    .collect(),
+            )?;
+            let Workflow::RnaSeq(args) = cli.command;
+            assert_eq!(args.genome, Path::new("reference.fna"));
+            assert_eq!(args.strand, 2);
+            assert_eq!(args.no_read_qc, command.get(1) == Some(&"--no-fastqc"));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn root_help_lists_workflows_and_unknown_commands_are_rejected() {
+        let help = parse_cli(["ereuna", "--help"].map(Into::into).to_vec())
+            .err()
+            .expect("help returns a display action");
+        assert_eq!(help.kind(), ErrorKind::DisplayHelp);
+        assert!(help.to_string().contains("rnaseq"));
+        let bad = parse_cli(["ereuna", "unknown"].map(Into::into).to_vec())
+            .err()
+            .expect("unknown workflow must be rejected");
+        assert_eq!(bad.kind(), ErrorKind::InvalidSubcommand);
     }
 }

@@ -1,4 +1,4 @@
-use crate::{Args, Sample};
+use crate::{RnaSeqArgs, Sample};
 use anyhow::{Context, Result, ensure};
 use csv::{ReaderBuilder, Writer};
 use regex::Regex;
@@ -25,7 +25,7 @@ const RESULT_COLUMNS: [&str; 8] = [
 ];
 
 pub fn run(
-    args: &Args,
+    args: &RnaSeqArgs,
     counts_file: &Path,
     samples: &[Sample],
     tag: &str,
@@ -314,7 +314,7 @@ pub struct GeneSummary {
 }
 
 fn write_results(
-    args: &Args,
+    args: &RnaSeqArgs,
     tag: &str,
     out: &Path,
     rows: &[(usize, &DeseqResultRow)],

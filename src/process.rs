@@ -31,7 +31,7 @@ impl Runner {
                 );
             }
             bail!(
-                "Missing tools on PATH: {}. Activate BactRNAseq or install the Conda package.",
+                "Missing tools on PATH: {}. Activate the ereuna Conda environment or install the Conda package.",
                 missing.join(", ")
             );
         }
@@ -50,6 +50,16 @@ impl Runner {
 
     pub fn tool(&self, program: &str) -> &Path {
         &self.tools[program]
+    }
+
+    pub fn register_optional(&mut self, program: &'static str) {
+        if let Ok(path) = which::which(program) {
+            self.tools.insert(program, path);
+        }
+    }
+
+    pub fn has_tool(&self, program: &str) -> bool {
+        self.tools.contains_key(program)
     }
 
     pub fn message(&self, message: &str) -> Result<()> {

@@ -1,11 +1,11 @@
 [package]
-name = "pure-bacterial-transcriptome"
+name = "ereuna"
 version = "0.1.1"
 edition = "2024"
 rust-version = "1.97.1"
 description = "Paired-end bacterial RNA-seq differential-expression workflow"
 license = "MIT"
-repository = "https://github.com/iKaiao/Pure-bacterial-transcriptome"
+repository = "https://github.com/iKaiao/ereuna"
 publish = false
 
 [dependencies]
@@ -17,6 +17,7 @@ nalgebra = "0.35"
 noodles-bam = "0.85"
 noodles-sam = "0.81"
 png = "0.17"
+rayon = "1.12"
 regex = "1.12"
 resvg = "0.45"
 rsdeseq2 = "=0.5.0"
