@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.97.1"
 description = "Paired-end bacterial RNA-seq differential-expression workflow"
 license = "MIT"
-repository = "https://github.com/iKaiao/ereuna"
+repository = "https://github.com/iKaiao/Ereuna"
 publish = false
 
 [dependencies]

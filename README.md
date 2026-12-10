@@ -7,7 +7,7 @@ Ereuna is a Rust command-line tool for reference-based differential expression a
 
 Ereuna trims and filters paired reads in Rust, starts the native Bowtie2 aligner, and counts reads per gene with featureCounts. It uses rsdeseq2 for DESeq2-compatible differential expression and produces raw and normalized count tables, read and alignment quality reports, and PCA, sample correlation, MA, and volcano plots.
 
-The project is open source under the [MIT License](LICENSE). For questions and bug reports, use [GitHub Issues](https://github.com/iKaiao/ereuna/issues).
+The project is open source under the [MIT License](LICENSE). For questions and bug reports, use [GitHub Issues](https://github.com/iKaiao/Ereuna/issues).
 
 ## Repository files
 

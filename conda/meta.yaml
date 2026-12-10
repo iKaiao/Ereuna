@@ -29,7 +29,7 @@ test:
     - featureCounts -v
 
 about:
-  home: https://github.com/iKaiao/ereuna
+  home: https://github.com/iKaiao/Ereuna
   license: MIT
   license_file: LICENSE
   summary: Paired-end bacterial RNA-seq differential-expression workflow
