@@ -1,12 +1,12 @@
 package:
   name: ereuna
-  version: 0.1.1
+  version: 0.1.2
 
 source:
   path: ..
 
 build:
-  number: 4
+  number: 0
   skip: true  # [win]
   script:
     - cp "$BUILD_PREFIX/share/doc/rust/COPYRIGHT-library.html" RUST-STANDARD-LIBRARY-LICENSES.html

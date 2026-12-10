@@ -2,7 +2,7 @@
 
 Ereuna links the Rust dependencies listed below. Copyright and license text is reproduced from their upstream packages. Versions are taken from the lockfile. The list covers the dependency graph across platforms. Conda also includes the copyright and license information from its build's Rust standard library.
 
-Cargo.lock SHA-256 (LF line endings): `dfdbbe5dc4e54832f03b9db6fea5e80144bbb44dee90aabbe548ba499829de34`.
+Cargo.lock SHA-256 (LF line endings): `09daf16d01351b55b7c2f58a5803b2d8d7ef4349a6b13de522b3588b76f4a0c2`.
 
 ## Dependency licenses
 
@@ -2493,7 +2493,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### MIT
 
-`adler2 2.0.1`, `anyhow 1.0.105`, `displaydoc 0.2.7`, `fastrand 2.5.0`, `itoa 1.0.19`, `lexical-core 1.0.6`, `lexical-parse-float 1.0.6`, `lexical-parse-integer 1.0.6`, `lexical-util 1.0.7`, `lexical-write-float 1.0.6`, `lexical-write-integer 1.0.6`, `linux-raw-sys 0.12.1`, `once_cell 1.21.4`, `proc-macro2 1.0.107`, `quote 1.0.47`, `rustix 1.1.6`, `serde 1.0.229`, `serde_core 1.0.229`, `serde_derive 1.0.229`, `serde_json 1.0.154`, `syn 2.0.119`, `syn 3.0.10`, `thiserror 2.0.21`, `thiserror-impl 2.0.21`, `unicode-ident 1.0.27`, `zmij 1.0.23`
+`adler2 2.0.1`, `anyhow 1.0.105`, `displaydoc 0.2.7`, `fastrand 2.5.0`, `itoa 1.0.19`, `lexical-core 1.0.6`, `lexical-parse-float 1.0.6`, `lexical-parse-integer 1.0.6`, `lexical-util 1.0.7`, `lexical-write-float 1.0.6`, `lexical-write-integer 1.0.6`, `linux-raw-sys 0.12.1`, `once_cell 1.21.4`, `proc-macro2 1.0.107`, `quote 1.0.47`, `rustix 1.1.6`, `serde 1.0.230`, `serde_core 1.0.230`, `serde_derive 1.0.230`, `serde_json 1.0.154`, `syn 2.0.119`, `syn 3.0.10`, `thiserror 2.0.21`, `thiserror-impl 2.0.21`, `unicode-ident 1.0.27`, `zmij 1.0.23`
 
 ```text
 Permission is hereby granted, free of charge, to any
