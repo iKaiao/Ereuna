@@ -382,6 +382,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "ereuna"
+version = "0.1.1"
+dependencies = [
+ "anyhow",
+ "clap",
+ "csv",
+ "flate2",
+ "nalgebra",
+ "noodles-bam",
+ "noodles-sam",
+ "png",
+ "regex",
+ "resvg",
+ "rsdeseq2",
+ "serde",
+ "serde_json",
+ "svg2pdf",
+ "tempfile",
+ "which",
+]
+
+[[package]]
 name = "errno"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1093,29 +1115,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "ereuna"
-version = "0.1.1"
-dependencies = [
- "anyhow",
- "clap",
- "csv",
- "flate2",
- "nalgebra",
- "noodles-bam",
- "noodles-sam",
- "png",
- "rayon",
- "regex",
- "resvg",
- "rsdeseq2",
- "serde",
- "serde_json",
- "svg2pdf",
- "tempfile",
- "which",
 ]
 
 [[package]]

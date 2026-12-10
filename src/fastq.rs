@@ -1,8 +1,7 @@
 use anyhow::{Result, ensure};
 use flate2::read::MultiGzDecoder;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Write};
-use std::ops::Range;
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 const BUFFER_SIZE: usize = 64 * 1024;
@@ -52,19 +51,6 @@ impl Record {
             "Invalid Phred+33 byte in FASTQ record"
         );
         Ok(true)
-    }
-
-    pub fn write_slice(&self, writer: &mut impl Write, range: Range<usize>) -> Result<()> {
-        for row in [
-            &self.header[..],
-            &self.sequence[range.clone()],
-            &self.separator[..],
-            &self.quality[range],
-        ] {
-            writer.write_all(row)?;
-            writer.write_all(b"\n")?;
-        }
-        Ok(())
     }
 }
 

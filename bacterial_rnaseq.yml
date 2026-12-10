@@ -6,7 +6,9 @@ dependencies:
   # Keep this environment independent of the base Python 3.14 pin.
   - python=3.11
 
-  # Mapping and quantification.
+  # Read trimming, mapping and quantification.
+  - openjdk=17
+  - trimmomatic=0.40
   - bowtie2
   - subread>=2.0.2
 

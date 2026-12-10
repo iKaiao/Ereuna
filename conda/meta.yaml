@@ -6,9 +6,11 @@ source:
   path: ..
 
 build:
-  number: 3
+  number: 4
   skip: true  # [win]
-  script: cargo install --locked --no-track --path . --root "$PREFIX"
+  script:
+    - cp "$BUILD_PREFIX/share/doc/rust/COPYRIGHT-library.html" RUST-STANDARD-LIBRARY-LICENSES.html
+    - cargo install --locked --no-track --path . --root "$PREFIX"
 
 requirements:
   build:
@@ -16,6 +18,8 @@ requirements:
     - {{ compiler('c') }}
     - {{ stdlib('c') }}
   run:
+    - openjdk 17.*
+    - trimmomatic 0.40.*
     - bowtie2
     - subread >=2.0.2
     - font-ttf-dejavu-sans-mono
@@ -25,11 +29,15 @@ test:
     - ereuna --version
     - ereuna --help
     - ereuna rnaseq --help
+    - command -v trimmomatic
     - bowtie2-align-s --version
     - featureCounts -v
 
 about:
   home: https://github.com/iKaiao/Ereuna
   license: MIT
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - THIRD_PARTY_NOTICES.md
+    - RUST-STANDARD-LIBRARY-LICENSES.html
   summary: Paired-end bacterial RNA-seq differential-expression workflow

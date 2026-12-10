@@ -12,7 +12,7 @@ conda env create -f bacterial_rnaseq.yml
 conda activate ereuna
 ```
 
-The environment contains Bowtie2, Subread/featureCounts, and a fallback font for the plots. For automatic GFF3 annotation, add Prokka to `PATH` and see [running without a GFF3 annotation](docs/usage.md#without-a-gff3-annotation).
+The environment contains Trimmomatic 0.40 with Java 17, Bowtie2, Subread/featureCounts, and a fallback font for the plots. For automatic GFF3 annotation, add Prokka to `PATH` and see [running without a GFF3 annotation](docs/usage.md#without-a-gff3-annotation).
 
 Build the Rust executable with Cargo and Rust 1.97.1 or newer. Run it from the environment above so the analysis tools are on `PATH`.
 

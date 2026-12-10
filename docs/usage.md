@@ -20,20 +20,20 @@ If no GFF is available, omit `--gff` with Prokka on `PATH`. The workflow copies 
 
 ### Adapter FASTA
 
-Use `--adapter` to provide a FASTA file containing the sequencing adapters for your library. With short inserts, reads can extend into the adapters. Ereuna removes these segments before mapping.
+Ereuna runs Trimmomatic to remove adapter segments before mapping. Use `--adapter` to provide a FASTA file containing the adapters for your library. If you omit it, Ereuna looks for `TruSeq3-PE.fa` in the active Conda environment.
 
-Choose the adapter according to the **library-preparation kit stated by the sequencing provider or in the library construction report**. Ereuna includes a profile for paired-end Illumina TruSeq libraries.
+Choose the adapter according to the **library-preparation kit stated by the sequencing provider or in the library construction report**.
 
 | Library kit | Adapter file to use |
 | --- | --- |
-| Illumina TruSeq paired-end library | Built-in profile or `TruSeq3-PE.fa` |
+| Illumina TruSeq paired-end library | `TruSeq3-PE.fa` from the Trimmomatic installation |
 | Older Illumina TruSeq 2 paired-end library | `TruSeq2-PE.fa` |
 | Nextera paired-end library | `NexteraPE-PE.fa` |
 | Custom kit or adapters supplied by the sequencing provider | The FASTA from the sequencing provider |
 
 For paired-end reads, use a paired-end adapter FASTA. A matched pair of names starting with `Prefix` and ending in `/1` and `/2` enables overlap-based read-through detection. Other names ending in `/1` or `/2` restrict matching to that mate.
 
-Ereuna uses an eight-base minimum for paired read-through detection. When it finds read-through, it clips R1 and writes any surviving R1 to the unpaired output. Quality filtering uses Phred+33 scores with leading and trailing cutoffs of 3, a four-base sliding window with minimum average 15, and a minimum retained length of 36 bases.
+Trimmomatic runs in paired-end mode with Phred+33 quality scores. It uses leading and trailing cutoffs of 3, a four-base sliding window with minimum average 15, and a minimum retained length of 36 bases. See `logs/<sample>.trimmomatic.log` for read counts and trimming diagnostics.
 
 ### Sample manifest
 

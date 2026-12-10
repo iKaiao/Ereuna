@@ -1,8 +1,9 @@
 use crate::process::Runner;
 use crate::state::{State, atomic_write, nonempty};
 use crate::{RnaSeqArgs, Sample, input_file, read_samples};
-use crate::{bam, deseq, read_qc, trim};
-use anyhow::{Context, Result, ensure};
+use crate::{bam, deseq, read_qc};
+use anyhow::{Context, Result, bail, ensure};
+use flate2::read::MultiGzDecoder;
 use std::env;
 use std::fs::{self, File};
 use std::io::{self, Write};
@@ -23,7 +24,6 @@ pub fn run(args: RnaSeqArgs) -> Result<()> {
     let manifest = input_file(&args.samples, "Sample manifest")?;
     let (samples, tag) = read_samples(&args, &manifest)?;
     let adapter = find_adapter(args.adapter.as_deref())?;
-    let trimmer = trim::Trimmer::new(adapter.as_deref(), args.threads)?;
     let supplied_gff = args
         .gff
         .as_deref()
@@ -42,7 +42,7 @@ pub fn run(args: RnaSeqArgs) -> Result<()> {
         fs::create_dir_all(out.join(directory))?;
     }
     let state = State::open(&out)?;
-    let mut tools = vec!["featureCounts"];
+    let mut tools = vec!["trimmomatic", "featureCounts"];
     tools.extend([BUILDERS, INSPECTORS, ALIGNERS].into_iter().flatten());
     if supplied_gff.is_none() {
         tools.push("prokka");
@@ -73,7 +73,7 @@ pub fn run(args: RnaSeqArgs) -> Result<()> {
 
     let paired_reads: Vec<_> = samples
         .iter()
-        .map(|sample| pipeline.trim(sample, adapter.as_deref(), &trimmer))
+        .map(|sample| pipeline.trim(sample, &adapter, args.threads))
         .collect::<Result<_>>()?;
     if !args.no_read_qc {
         pipeline.read_qc(&paired_reads)?;
@@ -259,34 +259,55 @@ impl Pipeline {
         Ok(gff)
     }
 
-    fn trim(
-        &self,
-        sample: &Sample,
-        adapter: Option<&Path>,
-        trimmer: &trim::Trimmer,
-    ) -> Result<[PathBuf; 2]> {
+    fn trim(&self, sample: &Sample, adapter: &Path, threads: u32) -> Result<[PathBuf; 2]> {
         let clean = self.out.join("clean");
         let names = ["R1.paired", "R1.unpaired", "R2.paired", "R2.unpaired"]
             .map(|read| format!("{}.{read}.fq.gz", sample.id));
         let targets = names.each_ref().map(|name| clean.join(name));
-        let mut inputs = vec![sample.r1.as_path(), sample.r2.as_path()];
-        inputs.extend(adapter);
         self.stage(
             &format!("trim-{}", sample.id),
-            &inputs,
-            &[],
-            vec!["rust-fastq-v1".to_owned()],
+            &[&sample.r1, &sample.r2, adapter],
+            &["trimmomatic"],
+            vec![threads.to_string()],
             &targets,
             || {
                 let temporary = tempdir_in(&clean)?;
-                let staged = names.each_ref().map(|name| temporary.path().join(name));
-                let mut log =
-                    File::create(self.runner.log_path(&format!("{}.trim.log", sample.id)))?;
-                trimmer.run(
-                    [&sample.r1, &sample.r2],
-                    staged.each_ref().map(PathBuf::as_path),
-                    &mut log,
+                // ILLUMINACLIP uses colons as separators, including on Windows.
+                fs::copy(adapter, temporary.path().join("adapter.fa"))?;
+                self.runner.run(
+                    self.runner
+                        .command("trimmomatic")
+                        .current_dir(temporary.path())
+                        .env("_JAVA_OPTIONS", "-Xmx8g")
+                        .args(["PE", "-threads"])
+                        .arg(threads.to_string())
+                        .arg("-phred33")
+                        .arg(&sample.r1)
+                        .arg(&sample.r2)
+                        .args(&names)
+                        .args([
+                            "ILLUMINACLIP:adapter.fa:2:30:10",
+                            "LEADING:3",
+                            "TRAILING:3",
+                            "SLIDINGWINDOW:4:15",
+                            "MINLEN:36",
+                        ]),
+                    &format!("{}.trimmomatic.log", sample.id),
+                    None,
                 )?;
+                for name in &names {
+                    let file = temporary.path().join(name);
+                    ensure!(
+                        nonempty(&file),
+                        "Empty Trimmomatic output: {}",
+                        file.display()
+                    );
+                    io::copy(
+                        &mut MultiGzDecoder::new(File::open(&file)?),
+                        &mut io::sink(),
+                    )
+                    .with_context(|| format!("Invalid gzip output {}", file.display()))?;
+                }
                 publish(&temporary, &targets)
             },
         )?;
@@ -530,15 +551,15 @@ fn avx2_available() -> bool {
     }
 }
 
-fn find_adapter(explicit: Option<&Path>) -> Result<Option<PathBuf>> {
+fn find_adapter(explicit: Option<&Path>) -> Result<PathBuf> {
     if let Some(path) = explicit {
-        return input_file(path, "Adapter FASTA").map(Some);
+        return input_file(path, "Adapter FASTA");
     }
     if let Some(prefix) = env::var_os("CONDA_PREFIX") {
         let share = PathBuf::from(prefix).join("share");
         let direct = share.join("adapters/TruSeq3-PE.fa");
         if nonempty(&direct) {
-            return input_file(&direct, "Adapter FASTA").map(Some);
+            return input_file(&direct, "Adapter FASTA");
         }
         if let Ok(entries) = fs::read_dir(share) {
             let mut matches: Vec<_> = entries
@@ -548,9 +569,9 @@ fn find_adapter(explicit: Option<&Path>) -> Result<Option<PathBuf>> {
                 .collect();
             matches.sort();
             if let Some(path) = matches.first() {
-                return input_file(path, "Adapter FASTA").map(Some);
+                return input_file(path, "Adapter FASTA");
             }
         }
     }
-    Ok(None)
+    bail!("TruSeq3-PE.fa was not found in the active Conda environment; pass --adapter FILE")
 }

@@ -5,7 +5,6 @@ mod fastq;
 mod process;
 mod read_qc;
 mod state;
-mod trim;
 mod workflow;
 
 use anyhow::{Context, Result, ensure};
@@ -59,7 +58,7 @@ pub struct RnaSeqArgs {
     /// featureCounts strandedness: 0 unstranded, 1 forward, 2 reverse
     #[arg(long, value_parser = clap::value_parser!(u8).range(0..=2))]
     strand: u8,
-    /// Adapter FASTA (defaults to the paired-end TruSeq profile)
+    /// Trimmomatic adapter FASTA (defaults to TruSeq3-PE.fa in the Conda environment)
     #[arg(long)]
     adapter: Option<PathBuf>,
     /// Threads for read trimming, Bowtie2, and differential expression

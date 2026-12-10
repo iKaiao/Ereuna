@@ -5,9 +5,9 @@
 
 Ereuna is a Rust command-line tool for reference-based differential expression analysis of paired-end bacterial RNA-seq. It takes paired FASTQ reads, a sample manifest, and a reference genome in FASTA format. You can supply a matching GFF3 annotation or generate one with Prokka.
 
-Ereuna trims and filters paired reads in Rust, starts the native Bowtie2 aligner, and counts reads per gene with featureCounts. It uses rsdeseq2 for DESeq2-compatible differential expression and produces raw and normalized count tables, read and alignment quality reports, and PCA, sample correlation, MA, and volcano plots.
+Ereuna calls Trimmomatic to trim paired reads, starts the native Bowtie2 aligner, and counts reads per gene with featureCounts. Its Rust code sorts and indexes BAM files, computes quality reports, runs DESeq2-compatible differential expression through rsdeseq2, and renders PCA, sample correlation, MA, and volcano plots.
 
-The project is open source under the [MIT License](LICENSE). For questions and bug reports, use [GitHub Issues](https://github.com/iKaiao/Ereuna/issues).
+Ereuna is available under the [MIT License](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover the Rust dependencies of the Ereuna binary. Trimmomatic, Bowtie2, featureCounts, and optional Prokka are installed separately and carry their own licenses. For questions and bug reports, use [GitHub Issues](https://github.com/iKaiao/Ereuna/issues).
 
 ## Repository files
 
