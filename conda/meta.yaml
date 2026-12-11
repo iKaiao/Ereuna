@@ -35,9 +35,10 @@ test:
 
 about:
   home: https://github.com/iKaiao/Ereuna
-  license: MIT
+  license: Apache-2.0
   license_file:
     - LICENSE
+    - NOTICE
     - THIRD_PARTY_NOTICES.md
     - RUST-STANDARD-LIBRARY-LICENSES.html
   summary: Paired-end bacterial RNA-seq differential-expression workflow
