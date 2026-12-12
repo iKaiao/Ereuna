@@ -2,7 +2,7 @@
 
 Ereuna links the Rust dependencies listed below. Copyright and license text is reproduced from their upstream packages. Versions are taken from the lockfile. The list covers the dependency graph across platforms. Conda also includes the copyright and license information from its build's Rust standard library.
 
-Cargo.lock SHA-256 (LF line endings): `09daf16d01351b55b7c2f58a5803b2d8d7ef4349a6b13de522b3588b76f4a0c2`.
+Cargo.lock SHA-256 (LF line endings): `016eeaff09d4453ce6381eb1c0c9bd980bf933c21d22d225ccb4e6d1dbdf2236`.
 
 ## Dependency licenses
 
